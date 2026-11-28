@@ -585,15 +585,27 @@
       setTimeout(() => { dip.hidden = true; dip.className = "dip"; }, 610)
     ];
   }
+  const mailBtn = $("#mailbox-btn");
+  let opening = false;
   function openMailbox() {
-    if (!room.hidden) return;
+    if (!room.hidden || opening) return;
+    opening = true;
     play(sounds.open);
+    // the press bounce + heart ring, then a beat before the dip so you see it
+    const ring = document.createElement("span");
+    ring.className = "ring";
+    mailBtn.prepend(ring);
+    setTimeout(() => ring.remove(), 1100);
+    mailBtn.classList.remove("stamp");
+    void mailBtn.offsetWidth;
+    mailBtn.classList.add("stamp");
     renderMail();
-    dipThrough(() => {
+    setTimeout(() => { opening = false; mailBtn.classList.remove("stamp"); }, 900);
+    setTimeout(() => dipThrough(() => {
       room.hidden = false;
       document.documentElement.style.overflow = "hidden";
       $("#mr-back").focus({ preventScroll: true });
-    });
+    }), 260);
   }
   function closeMailbox() {
     if (room.hidden) return;
@@ -606,7 +618,8 @@
       $("#mailbox-btn").focus({ preventScroll: true });
     });
   }
-  $("#mailbox-btn").addEventListener("click", openMailbox);
+  mailBtn.addEventListener("click", openMailbox);
+  document.addEventListener("touchstart", () => {}, { passive: true });
   $("#mr-back").addEventListener("click", closeMailbox);
 
   // previous mail: the wooden board
