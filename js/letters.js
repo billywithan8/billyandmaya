@@ -1,0 +1,16 @@
+/* =========================================================
+   LETTERS IN THE MAILBOX
+   Newest goes at the TOP. To add a new letter:
+     1) save it as a 1200 × 1600 image in assets/letters/
+     2) add a line at the top of the list below with a new id
+   Maya's badge counts every letter she hasn't opened yet
+   (remembered on each phone/computer separately).
+   ========================================================= */
+window.LETTERS = [
+  { id: "letter-2", date: "Nov 28", title: "dear princess maya ♥", image: "assets/letters/letter-2.jpg" },
+  { id: "letter-1", date: "Oct 25", title: "the first letter ♥",   image: "assets/letters/letter-1.jpg" }
+];
+
+/* letters she had already read before the mailbox existed,
+   so they start out in "previous mail" instead of as new */
+window.LETTERS_ALREADY_READ = ["letter-1"];

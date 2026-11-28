@@ -1,6 +1,6 @@
 /* Billy & Maya
    The journey, the two pocket watches, kisses that really arrive, the
-   sealed letter, the secret memes, and the music button.
+   sealed letter, the secret memes, the mailbox, and the music button.
    You shouldn't need to edit this file; settings live in js/config.js. */
 (() => {
   "use strict";
@@ -68,40 +68,6 @@
      THE JOURNEY
      ========================================================= */
   const scenes = $$(".scene");
-  const tall = $(".scene-tall");
-
-  // points along each winding phone path: [x %, bottom %], evenly spaced, start → tree
-  const LEFT = [[21,9],[18.8,10.31],[17.15,11.68],[16.14,13.34],[16.44,15.25],[17.98,16.94],[19.75,18.16],[21.92,19.38],[23.94,20.38],[26.11,21.41],[28.38,22.46],[30.43,23.44],[32.73,24.58],[34.72,25.64],[36.61,26.76],[38.59,28.09],[40.34,29.52],[41.81,31.04],[43.05,32.85],[43.75,34.61],[44,36.5]];
-  const RIGHT = [[79,10],[76.69,10.59],[74.67,11.37],[72.91,12.46],[71.69,13.81],[70.97,15.57],[70.77,17.24],[70.78,19.02],[70.86,20.75],[70.87,22.54],[70.69,24.37],[70.26,26.09],[69.56,27.66],[68.49,29.23],[67.15,30.64],[65.41,32.03],[63.74,33.1],[61.77,34.16],[59.82,35.05],[58,35.78],[56,36.5]];
-  const at = (pts, t) => {
-    const f = Math.min(0.9999, Math.max(0, t)) * (pts.length - 1);
-    const i = Math.floor(f), r = f - i;
-    const a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
-    return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r];
-  };
-  const shrink = (t) => 1 - 0.45 * t;   // further down the path = closer to the tree = smaller
-
-  // hand-inked dashes along the phone paths
-  const DN = 10;
-  const dashes = [];
-  (function buildDashes() {
-    const box = $(".dashes", tall);
-    const HW = 1981 / 1537;
-    for (const pts of [LEFT, RIGHT]) {
-      for (let i = 0; i < DN; i++) {
-        const t = (i + 0.5) / DN;
-        const a = at(pts, t), n = at(pts, Math.min(1, t + 0.02));
-        const ang = Math.atan2(-(n[1] - a[1]) * HW, n[0] - a[0]) * 180 / Math.PI;
-        const s = shrink(t);
-        const el = document.createElement("span");
-        el.className = "dash";
-        el.style.cssText = `left:${a[0].toFixed(2)}%;bottom:${a[1].toFixed(2)}%;width:${(4.47 * s).toFixed(2)}cqw;height:${(2.07 * s).toFixed(2)}cqw;--rot:${ang.toFixed(1)}deg`;
-        el.innerHTML = '<img class="off" src="assets/dash-ink.svg" alt=""><img class="on" src="assets/dash-rose.svg" alt="">';
-        box.appendChild(el);
-        dashes.push({ el, t });
-      }
-    }
-  })();
 
   let lastP = -1;
   function renderJourney(now) {
@@ -120,14 +86,6 @@
     if (Math.abs(p - lastP) < 0.0002) return;
     lastP = p;
     for (const s of scenes) s.style.setProperty("--p", p.toFixed(4));
-
-    const b = at(LEFT, p), m = at(RIGHT, p), k = shrink(p);
-    const set = (n, v) => tall.style.setProperty(n, v);
-    set("--bx", b[0].toFixed(2) + "%"); set("--by", b[1].toFixed(2) + "%"); set("--bs", k.toFixed(3));
-    set("--mx", m[0].toFixed(2) + "%"); set("--my", m[1].toFixed(2) + "%"); set("--ms", k.toFixed(3));
-    set("--maya-x", b[0].toFixed(2) + "%"); set("--maya-y", (b[1] + 16 * k).toFixed(2) + "%");
-    set("--billy-x", m[0].toFixed(2) + "%"); set("--billy-y", (m[1] + 16 * k).toFixed(2) + "%");
-    for (const d of dashes) d.el.classList.toggle("done", d.t <= p);
   }
 
   /* =========================================================
@@ -559,34 +517,172 @@
   }
 
   /* =========================================================
-     BILLY'S LETTER — tap the envelope, tap anywhere to close
+     THE MAILBOX — Billy's letters (listed in js/letters.js)
      ========================================================= */
-  const note = $("#note");
+  const LETTERS = (window.LETTERS || []).filter((l) => l && l.id && l.image);
+  const K_READ = "bm-letters-read";
+  const readIds = new Set();
+  try {
+    const saved = JSON.parse(store.get(K_READ) || "null");
+    for (const id of Array.isArray(saved) ? saved : window.LETTERS_ALREADY_READ || []) readIds.add(id);
+  } catch {}
+  const saveRead = () => store.set(K_READ, JSON.stringify([...readIds]));
+
+  const room = $("#mailroom");
+  const dip = $("#dip");
+  const reader = $("#reader");
   const noteImg = $("#note-letter");
-  const letterSfx = new Audio("assets/letter.mp3");   // seal pop, paper rustle, little chime
-  letterSfx.preload = "auto";
+  const pastBox = $("#past");
+  const envBtn = $("#mr-env");
+  const badge = $("#mail-badge");
+
+  function makeSound(src) { const a = new Audio(src); a.preload = "auto"; return a; }
+  const sounds = {
+    open: makeSound("assets/mailbox-open.mp3"),
+    close: makeSound("assets/mailbox-close.mp3"),
+    boardOpen: makeSound("assets/board-open.mp3"),
+    boardClose: makeSound("assets/board-close.mp3"),
+    letter: makeSound("assets/letter.mp3")   // seal pop, paper rustle, little chime
+  };
+  function play(a) {
+    try { a.currentTime = 0; const r = a.play(); if (r && r.catch) r.catch(() => {}); } catch {}
+  }
+
+  const unread = () => LETTERS.filter((l) => !readIds.has(l.id));
+  const opened = () => LETTERS.filter((l) => readIds.has(l.id));
+
+  function renderMail() {
+    const n = unread().length;
+    badge.hidden = n === 0;
+    badge.textContent = n > 9 ? "9+" : String(n);
+    $("#mailbox-btn").setAttribute("aria-label", n ? `Open the mailbox, ${n} new ${n === 1 ? "letter" : "letters"}` : "Open the mailbox");
+    $("#mr-title").textContent = n ? "a letter came for you ♥" : "no new mail ♥";
+    $("#mr-sub").textContent = n ? "from Billy" : "your old letters are below";
+    $("#mr-spot").hidden = n === 0;
+    envBtn.classList.remove("is-taken");
+    $("#mr-count").textContent = opened().length;
+    const list = $("#past-list");
+    list.innerHTML = "";
+    if (!opened().length) list.innerHTML = '<p class="past-empty inked">nothing here yet ♥</p>';
+    for (const l of opened()) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "past-row tapbtn";
+      b.innerHTML = `<img src="assets/wax-seal.png" alt="" aria-hidden="true"><span><span class="when">${escapeHtml(l.date || "")}</span><span class="title">${escapeHtml(l.title || "")}</span></span>`;
+      b.addEventListener("click", () => openLetter(l, false));
+      list.appendChild(b);
+    }
+  }
+
+  // a quick dip to dark around a change of scene
+  let dipTimers = [];
+  function dipThrough(swap) {
+    dipTimers.forEach(clearTimeout);
+    dip.hidden = false;
+    dip.className = "dip in";
+    dipTimers = [
+      setTimeout(() => { swap(); dip.className = "dip out"; }, 270),
+      setTimeout(() => { dip.hidden = true; dip.className = "dip"; }, 610)
+    ];
+  }
+  function openMailbox() {
+    if (!room.hidden) return;
+    play(sounds.open);
+    renderMail();
+    dipThrough(() => {
+      room.hidden = false;
+      document.documentElement.style.overflow = "hidden";
+      $("#mr-back").focus({ preventScroll: true });
+    });
+  }
+  function closeMailbox() {
+    if (room.hidden) return;
+    play(sounds.close);
+    dipThrough(() => {
+      room.hidden = true;
+      reader.hidden = true;
+      pastBox.hidden = true;
+      document.documentElement.style.overflow = "";
+      $("#mailbox-btn").focus({ preventScroll: true });
+    });
+  }
+  $("#mailbox-btn").addEventListener("click", openMailbox);
+  $("#mr-back").addEventListener("click", closeMailbox);
+
+  // previous mail: the wooden board
+  let pastLeaving = false;
+  function openPast() {
+    play(sounds.boardOpen);
+    pastBox.classList.remove("leaving");
+    pastBox.hidden = false;
+  }
+  function closePast() {
+    if (pastBox.hidden || pastLeaving) return;
+    pastLeaving = true;
+    play(sounds.boardClose);
+    pastBox.classList.add("leaving");
+    setTimeout(() => { pastBox.hidden = true; pastBox.classList.remove("leaving"); pastLeaving = false; }, 380);
+  }
+  $("#mr-pastbtn").addEventListener("click", openPast);
+  $("#past-x").addEventListener("click", closePast);
+  pastBox.addEventListener("click", (e) => { if (e.target === pastBox) closePast(); });
+
   // size the letter to fit the screen and work out where it sits inside the envelope
-  function sizeNote() {
+  function sizeReader() {
     const r = noteImg.naturalWidth ? noteImg.naturalHeight / noteImg.naturalWidth : 4 / 3;
     const vw = window.innerWidth, vh = window.innerHeight;
     const lw = Math.min(vw * 0.92, 760, (vh * 0.86) / r), lh = lw * r;
     const ew = Math.min(vw * 0.8, 480), eh = ew * 0.62;
     const s0 = Math.min((0.8 * eh) / lh, (0.8 * ew) / lw);
-    const set = (k, v) => note.style.setProperty(k, v);
+    const set = (k, v) => reader.style.setProperty(k, v);
     set("--lw", lw.toFixed(1) + "px"); set("--lh", lh.toFixed(1) + "px");
     set("--ew", ew.toFixed(1) + "px"); set("--s0", s0.toFixed(4));
     set("--dy0", (eh * 0.04).toFixed(1) + "px"); set("--dy1", (-eh * 0.55).toFixed(1) + "px");
+    return ew;
   }
-  $("#note-btn").addEventListener("click", () => {
-    sizeNote();
-    note.showModal();
-    try {
-      letterSfx.currentTime = 0;
-      const r = letterSfx.play();
-      if (r && r.catch) r.catch(() => {});
-    } catch {}
+
+  let reading = null, closingTimer = 0;
+  function openLetter(letter, fromWood) {
+    reading = letter;
+    clearTimeout(closingTimer);
+    noteImg.src = letter.image;
+    const ew = sizeReader();
+    reader.classList.remove("frombox", "closing");
+    if (fromWood) {
+      // start the big envelope exactly where the one on the wood is, then let it rise
+      const box = $("#closedenv").getBoundingClientRect();
+      const rect = room.getBoundingClientRect();
+      reader.style.setProperty("--rx", (box.left + box.width / 2 - (rect.left + rect.width / 2)).toFixed(1) + "px");
+      reader.style.setProperty("--rd", (box.top + box.height / 2 - (rect.top + rect.height / 2)).toFixed(1) + "px");
+      reader.style.setProperty("--rs", (box.width / ew).toFixed(3));
+      envBtn.classList.add("is-taken");
+      reader.classList.add("frombox");
+    }
+    void reader.offsetWidth;   // restart the animations
+    reader.hidden = false;
+    play(sounds.letter);
+  }
+  // it only counts as read once she closes it
+  function closeLetter() {
+    if (reader.hidden || reader.classList.contains("closing")) return;
+    reader.classList.add("closing");
+    closingTimer = setTimeout(() => {
+      reader.hidden = true;
+      reader.classList.remove("closing", "frombox");
+      if (reading && !readIds.has(reading.id)) { readIds.add(reading.id); saveRead(); }
+      reading = null;
+      renderMail();
+    }, 500);
+  }
+  envBtn.addEventListener("click", () => { const n = unread(); if (n.length) openLetter(n[0], true); });
+  reader.addEventListener("click", closeLetter);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || room.hidden) return;
+    if (!reader.hidden) closeLetter();
+    else if (!pastBox.hidden) closePast();
+    else closeMailbox();
   });
-  note.addEventListener("click", () => note.close());
+  renderMail();
 
   /* ---------- go ---------- */
   scheduleTick();

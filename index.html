@@ -54,7 +54,7 @@
           <div class="meme-layer"></div>
         </section>
 
-        <!-- TALL scene (phone) -->
+        <!-- TALL scene (phone): tall frame, same straight path as the wide one -->
         <section class="scene scene-tall" data-kind="tall" aria-label="Maya and Billy walking toward the kissing tree">
           <div class="veil"></div>
           <div class="count">
@@ -62,16 +62,21 @@
             <div class="days"><span data-days>--</span> <span data-dayword>days</span></div>
             <p class="together">together ♥</p>
           </div>
-          <div class="dashes"></div>
-          <img class="tree" src="assets/tree.webp" alt="The kissing tree, carved b+m">
-          <div class="flights"></div>
-          <div class="who who-maya">
-            <img class="bob sticker pose-walk" src="assets/maya-walk.webp" alt="Maya">
-            <img class="bob sticker pose-kiss" src="assets/maya-kiss.webp" alt="Maya blowing a kiss">
-          </div>
-          <div class="who who-billy">
-            <img class="bob bob-late sticker pose-walk" src="assets/billy-walk.webp" alt="Billy">
-            <img class="bob bob-late sticker pose-kiss" src="assets/billy-kiss.webp" alt="Billy blowing a kiss">
+          <div class="road">
+            <div class="trail trail-l"></div>
+            <div class="trail trail-r"></div>
+            <div class="trail-rose trail-l walked-l"></div>
+            <div class="trail-rose trail-r walked-r"></div>
+            <img class="tree" src="assets/tree.webp" alt="The kissing tree, carved b+m">
+            <div class="flights"></div>
+            <div class="who who-maya">
+              <img class="bob sticker pose-walk" src="assets/maya-walk.webp" alt="Maya">
+              <img class="bob sticker pose-kiss" src="assets/maya-kiss.webp" alt="Maya blowing a kiss">
+            </div>
+            <div class="who who-billy">
+              <img class="bob bob-late sticker pose-walk" src="assets/billy-walk.webp" alt="Billy">
+              <img class="bob bob-late sticker pose-kiss" src="assets/billy-kiss.webp" alt="Billy blowing a kiss">
+            </div>
           </div>
           <img class="frame" src="assets/frame-tall.png" alt="" aria-hidden="true">
           <div class="letter-layer"></div>
@@ -87,7 +92,7 @@
                 <img src="assets/kiss-seal.svg" alt="" aria-hidden="true">
               </span>
               <span class="pinkscrap">
-                <span class="gold swap-send">send a kiss from afar</span>
+                <span class="gold swap-send">send a kiss<span class="far"> from afar</span></span>
                 <span class="gold swap-sent">kiss sent ♥</span>
               </span>
             </span>
@@ -98,11 +103,14 @@
           </span>
         </div>
 
-        <!-- Billy's letter -->
-        <button type="button" class="note-btn" id="note-btn" aria-haspopup="dialog" aria-label="Open Billy's letter">
-          <img class="sticker" src="assets/letter-seal-yellow.svg" alt="" aria-hidden="true">
-          <span class="inked">a letter ♥</span>
-        </button>
+        <!-- the mailbox: tap to open; the badge counts letters not opened yet -->
+        <div class="mailbox-wrap">
+          <button type="button" class="mailbox-btn" id="mailbox-btn" aria-haspopup="dialog" aria-label="Open the mailbox">
+            <img class="sticker" src="assets/mailbox.png" alt="" aria-hidden="true">
+            <span class="badge tick" id="mail-badge" hidden aria-hidden="true"></span>
+          </button>
+          <span class="inked mailbox-label">mailbox</span>
+        </div>
         </div>
       </div>
 
@@ -149,17 +157,50 @@
     </div>
   </main>
 
-  <!-- the letter, opened full screen (tap anywhere to close) -->
-  <dialog class="note" id="note" aria-label="A letter from Billy">
-    <button type="button" class="note-close" aria-label="Close the letter">×</button>
-    <div class="env" id="env">
-      <div class="ep ep-back"><img src="assets/env-back.svg" alt=""></div>
-      <img class="note-letter" id="note-letter" src="assets/letter.jpg" alt="A letter from Billy">
-      <div class="ep ep-front"><img src="assets/env-front.svg" alt=""></div>
-      <div class="ep ep-flap"><img src="assets/env-flap.svg" alt=""></div>
-      <div class="ep ep-seal"><img src="assets/kiss-seal.svg" alt=""></div>
+  <!-- the inside of the mailbox -->
+  <div class="mailroom" id="mailroom" role="dialog" aria-modal="true" aria-label="Your mailbox" hidden>
+    <div class="wood"></div>
+    <div class="wood-shade"></div>
+    <button type="button" class="inked mr-back" id="mr-back">‹ back</button>
+    <div class="scrap mr-title">
+      <div class="t" id="mr-title">no new mail ♥</div>
+      <div class="s" id="mr-sub">your old letters are below</div>
     </div>
-  </dialog>
+    <div class="mr-spot" id="mr-spot" hidden>
+      <span class="inked hint" aria-hidden="true">tap to open ↓</span>
+      <button type="button" class="mr-env tapbtn" id="mr-env" aria-label="Open your new letter">
+        <span class="closedenv" id="closedenv">
+          <img src="assets/env-back.svg" alt=""><img src="assets/env-front.svg" alt=""><img src="assets/env-flap.svg" alt=""><img class="cseal" src="assets/wax-seal.png" alt="">
+        </span>
+      </button>
+    </div>
+    <div class="mr-bottom">
+      <button type="button" class="scrap mr-pastbtn tapbtn" id="mr-pastbtn">view previous mail (<span id="mr-count">0</span>)</button>
+    </div>
+
+    <!-- previous mail -->
+    <div class="past" id="past" hidden>
+      <div class="woodpanel" role="dialog" aria-label="Letters from Billy">
+        <div class="past-head">
+          <h2 class="inked">letters from Billy</h2>
+          <button type="button" class="inked past-x" id="past-x" aria-label="Close">×</button>
+        </div>
+        <div class="past-list" id="past-list"></div>
+      </div>
+    </div>
+
+    <!-- reading a letter (tap anywhere to close) -->
+    <div class="reader" id="reader" hidden>
+      <div class="env">
+        <div class="ep ep-back"><img src="assets/env-back.svg" alt=""></div>
+        <img class="note-letter" id="note-letter" src="assets/letters/letter-1.jpg" alt="A letter from Billy">
+        <div class="ep ep-front"><img src="assets/env-front.svg" alt=""></div>
+        <div class="ep ep-flap"><img src="assets/env-flap.svg" alt=""></div>
+        <div class="ep ep-seal"><img src="assets/wax-seal.png" alt=""></div>
+      </div>
+    </div>
+  </div>
+  <div class="dip" id="dip" hidden></div>
 
   <!-- music toggle (only shows once a song is set in js/config.js) -->
   <button type="button" class="music sticker" id="music-btn" aria-label="Play music" aria-pressed="false" hidden>
@@ -226,6 +267,7 @@
   </dialog>
 
   <script src="js/config.js"></script>
+  <script src="js/letters.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
