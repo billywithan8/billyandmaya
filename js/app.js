@@ -566,8 +566,11 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "past-row tapbtn";
-      const thumb = l.kind === "flower" ? l.flower : "assets/wax-seal.png";
-      b.innerHTML = `<img src="${escapeHtml(thumb)}" alt="" aria-hidden="true"><span><span class="when">${escapeHtml(l.date || "")}</span><span class="title">${escapeHtml(l.title || "")}</span></span>`;
+      // a flower letter shows just the tulip's head (blinking); the rest show the seal
+      const thumb = l.kind === "flower"
+        ? `<span class="thumb" aria-hidden="true"><img src="${escapeHtml(l.head || l.flower)}" alt=""><img class="f-blink" src="${escapeHtml(l.headBlink || l.head || l.flower)}" alt=""></span>`
+        : '<img src="assets/wax-seal.png" alt="" aria-hidden="true">';
+      b.innerHTML = `${thumb}<span><span class="when">${escapeHtml(l.date || "")}</span><span class="title">${escapeHtml(l.title || "")}</span></span>`;
       b.addEventListener("click", () => openLetter(l, false));
       list.appendChild(b);
     }
@@ -611,6 +614,7 @@
     play(sounds.close);
     dipThrough(() => {
       room.hidden = true;
+      room.classList.remove("is-reading");
       reader.hidden = true;
       pastBox.hidden = true;
       document.documentElement.style.overflow = "";
@@ -691,6 +695,19 @@
     fTimer = setTimeout(() => { fReady = true; }, 3300);
   }
   function flowerToRead() {
+    // on big screens the card grows past phone size so it's easy to read
+    const k = Number(fstage.style.getPropertyValue("--k")) || 1;
+    const kr = Math.max(1, Math.min((window.innerWidth * 0.62) / (350 * k), (window.innerHeight * 0.62) / (255 * k), 1.8));
+    const ts = Math.sqrt(kr);
+    const set = (n, v) => fstage.style.setProperty(n, v);
+    const cy = (kr - 1) * 60;   // nudge the bigger group down so the tulip clears the top
+    set("--kr", kr.toFixed(3));
+    set("--cy", cy.toFixed(1) + "px");
+    set("--ts", (0.85 * ts).toFixed(3));
+    set("--tx", (175 * kr - 65 * ts).toFixed(1) + "px");
+    set("--ty", (cy - 127.5 * kr - 22.5 * ts).toFixed(1) + "px");
+    set("--gy", (cy - 127.5 * kr - 2.5 * ts).toFixed(1) + "px");
+    set("--tapy", (422 + cy + 127.5 * kr + 34).toFixed(0) + "px");
     fReveal.hidden = true;
     fRead.hidden = false;
     fPhase = "read";
@@ -702,6 +719,7 @@
   let reading = null, closingTimer = 0;
   function openLetter(letter, fromWood) {
     reading = letter;
+    room.classList.add("is-reading");
     reader.classList.remove("frombox", "closing");
     if (letter.kind === "flower") {
       clearTimeout(closingTimer);
@@ -740,6 +758,7 @@
       reader.hidden = true;
       fstage.hidden = true;
       fPhase = null;
+      room.classList.remove("is-reading");
       reader.classList.remove("closing", "frombox");
       if (reading && !readIds.has(reading.id)) { readIds.add(reading.id); saveRead(); }
       reading = null;

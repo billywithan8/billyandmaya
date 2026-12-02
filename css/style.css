@@ -491,6 +491,9 @@ code { font-size: 0.9em; }
 .past-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 2px; }
 .past-row { display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: rgba(255, 255, 255, 0.5); border: 2px solid var(--ink); border-radius: 6px; text-align: left; cursor: pointer; color: var(--ink); }
 .past-row img { flex: none; display: block; width: 46px; height: 46px; object-fit: contain; }
+.past-row .thumb { position: relative; flex: none; width: 46px; height: 46px; }
+.past-row .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.past-row .thumb .f-blink { opacity: 0; animation: fblink 3.4s step-end infinite; }
 .past-row .when { display: block; font-weight: 700; font-size: 19px; }
 .past-row .title { display: block; font-style: italic; font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .past-row > span { flex: 1; min-width: 0; }
@@ -512,7 +515,7 @@ code { font-size: 0.9em; }
   .past-head h2 { font-size: 26px; }
   .past-x { width: 44px; height: 44px; font-size: 32px; }
   .past-row { gap: 12px; padding: 8px 12px; }
-  .past-row img { width: 40px; height: 40px; }
+  .past-row img, .past-row .thumb { width: 40px; height: 40px; }
   .past-row .when { font-size: 17px; }
   .past-row .title { font-size: 14px; }
 }
@@ -662,16 +665,19 @@ code { font-size: 0.9em; }
 @keyframes ftapbob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
 /* step 2: reading */
 .f-glow-dim { opacity: 1; animation: fglowdim 0.55s steps(8, end) both; }
-@keyframes fglowdim { 0% { opacity: 1; transform: none; } 100% { opacity: 0.35; transform: translate(110px, -130px) scale(0.8); } }
+@keyframes fglowdim { 0% { opacity: 1; transform: none; } 100% { opacity: 0.35; transform: translate(var(--tx, 110px), calc(var(--gy, -130px) + 20px)) scale(0.8); } }
 .f-banner-out { animation: ffadeout 0.3s ease-in both; }
 @keyframes ffadeout { to { opacity: 0; } }
 .f-card-fwd { z-index: 6; animation: fcardfwd 0.55s steps(8, end) both; }
-@keyframes fcardfwd { 0% { transform: translate(-50%, -50%) translate(45px, -148px) scale(0.56) rotate(8deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(-1deg); } }
+@keyframes fcardfwd { 0% { transform: translate(-50%, -50%) translate(45px, -148px) scale(0.56) rotate(8deg); } 100% { transform: translate(-50%, -50%) translateY(var(--cy, 0px)) scale(var(--kr, 1)) rotate(-1deg); } }
 .f-tul-back { z-index: 4; animation: ftulmove 0.55s steps(8, end) both; }
 .f-tul-front { z-index: 7; animation: ftulmove 0.55s steps(8, end) both, ftulfade 0.55s linear both; }
-@keyframes ftulmove { 0% { transform: translate(-50%, -50%) translateY(-20px) scale(1.1) rotate(1deg); } 100% { transform: translate(-50%, -50%) translate(110px, -150px) scale(0.85) rotate(18deg); } }
+@keyframes ftulmove { 0% { transform: translate(-50%, -50%) translateY(-20px) scale(1.1) rotate(1deg); } 100% { transform: translate(-50%, -50%) translate(var(--tx, 110px), var(--ty, -150px)) scale(var(--ts, 0.85)) rotate(18deg); } }
 @keyframes ftulfade { 0%, 25% { opacity: 1; } 75%, 100% { opacity: 0; } }
 /* closing: the room lightens and they shrink a little as they dissolve */
 .reader.closing .f-inner { transform-origin: 50% 48%; animation: fshrinkaway 0.45s ease-in both; }
 @keyframes fshrinkaway { 0% { transform: none; opacity: 1; } 100% { transform: scale(0.86); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .f-tul .f-blink, .f-tap { animation: fappear 0.01s both; } }
+
+/* while a letter is open, hide the "view previous mail" button behind it */
+.mailroom.is-reading .mr-bottom { visibility: hidden; }
