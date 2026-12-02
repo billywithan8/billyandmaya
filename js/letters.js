@@ -11,7 +11,7 @@
 window.LETTERS = [
   /* a flower letter: the tulip (2 cells so it blinks) and a card */
   { id: "letter-3", kind: "flower", date: "Dec 1", title: "a flower for maya ♥",
-    card: "assets/letters/letter-3-card.jpg",
+    card: "assets/letters/letter-3-card-2.jpg",
     flower: "assets/letters/letter-3-tulip.png", flowerBlink: "assets/letters/letter-3-tulip-blink.png",
     head: "assets/letters/letter-3-head.png", headBlink: "assets/letters/letter-3-head-blink.png" },
   { id: "letter-2", date: "Nov 28", title: "dear princess maya ♥", image: "assets/letters/letter-2.jpg" },
