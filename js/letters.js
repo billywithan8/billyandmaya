@@ -3,10 +3,16 @@
    Newest goes at the TOP. To add a new letter:
      1) save it as a 1200 × 1600 image in assets/letters/
      2) add a line at the top of the list below with a new id
+   A flower letter (kind: "flower") has a card image plus two tulip
+   cells (eyes open + eyes closed) instead of one letter image.
    Maya's badge counts every letter she hasn't opened yet
    (remembered on each phone/computer separately).
    ========================================================= */
 window.LETTERS = [
+  /* a flower letter: the tulip (2 cells so it blinks) and a card */
+  { id: "letter-3", kind: "flower", date: "Dec 1", title: "a flower for maya ♥",
+    card: "assets/letters/letter-3-card.jpg",
+    flower: "assets/letters/letter-3-tulip.png", flowerBlink: "assets/letters/letter-3-tulip-blink.png" },
   { id: "letter-2", date: "Nov 28", title: "dear princess maya ♥", image: "assets/letters/letter-2.jpg" },
   { id: "letter-1", date: "Oct 25", title: "the first letter ♥",   image: "assets/letters/letter-1.jpg" }
 ];

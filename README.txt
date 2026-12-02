@@ -11,5 +11,5 @@ supabase-setup.sql  paste into Supabase → SQL Editor → Run (change the code 
 
 Follow the setup guide for the step-by-step.
 
-New letter: save it as assets/letters/letter-3.jpg (1200 x 1600), then add a line
+New letter: save it as assets/letters/letter-4.jpg (1200 x 1600), then add a line
 at the top of the list in js/letters.js. Her mailbox badge shows it as new.

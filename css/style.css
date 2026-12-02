@@ -444,18 +444,6 @@ code { font-size: 0.9em; }
   font-size: 24px;
   cursor: pointer;
 }
-.mr-title {
-  position: absolute;
-  z-index: 2;
-  top: max(84px, 10vh);
-  left: 50%;
-  width: min(420px, 84vw);
-  padding: 16px 24px 18px;
-  text-align: center;
-  transform: translateX(-50%) rotate(-1.5deg);
-}
-.mr-title .t { font-weight: 700; font-style: italic; font-size: 28px; line-height: 1.15; }
-.mr-title .s { margin-top: 2px; font-style: italic; font-size: 19px; color: var(--muted); }
 .mr-spot { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -46%); display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .mr-spot[hidden] { display: none; }
 @keyframes hint { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -479,7 +467,7 @@ code { font-size: 0.9em; }
 .dip.out { animation: dipout 0.32s ease-out both; }
 
 /* previous mail: a wooden board */
-.past { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(29, 23, 25, 0.45); animation: fadein 0.3s steps(3, end) both; }
+.past { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(29, 23, 25, 0.45); animation: fadein 0.42s ease-out both; }
 .past[hidden] { display: none; }
 @keyframes fadein { 0% { opacity: 0; } 100% { opacity: 1; } }
 .woodpanel {
@@ -494,15 +482,15 @@ code { font-size: 0.9em; }
   border: 3px solid var(--ink);
   border-radius: 10px;
   box-shadow: inset 0 0 0 4px rgba(255, 226, 180, 0.12), inset 0 0 26px rgba(29, 23, 25, 0.5), 3px 4px 0 rgba(29, 23, 25, 0.35), 2px 3px 10px rgba(29, 23, 25, 0.5);
-  animation: sheetin 0.35s steps(4, end) both;
+  animation: boardin 0.42s steps(8, end) both;
 }
-@keyframes sheetin { 0% { transform: translateY(40px) rotate(-1.5deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes boardin { 0% { transform: translateY(115vh) rotate(2deg); } 100% { transform: none; } }
 .past-head { display: flex; align-items: center; justify-content: space-between; }
 .past-head h2 { margin: 0; font-weight: 700; font-style: italic; font-size: 30px; }
 .past-x { width: 48px; height: 48px; border: none; background: none; font-size: 36px; line-height: 1; cursor: pointer; }
 .past-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding: 2px; }
 .past-row { display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: rgba(255, 255, 255, 0.5); border: 2px solid var(--ink); border-radius: 6px; text-align: left; cursor: pointer; color: var(--ink); }
-.past-row img { flex: none; display: block; width: 46px; height: 46px; }
+.past-row img { flex: none; display: block; width: 46px; height: 46px; object-fit: contain; }
 .past-row .when { display: block; font-weight: 700; font-size: 19px; }
 .past-row .title { display: block; font-style: italic; font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .past-row > span { flex: 1; min-width: 0; }
@@ -510,13 +498,10 @@ code { font-size: 0.9em; }
 /* the board slides away when it closes */
 @keyframes boardaway { 0% { transform: none; } 100% { transform: translateY(115vh) rotate(2deg); } }
 @keyframes fadeaway { 0% { opacity: 1; } 100% { opacity: 0; } }
-.past.leaving { animation: fadeaway 0.38s ease-in both; }
-.past.leaving .woodpanel { animation: boardaway 0.38s cubic-bezier(.5, 0, .8, .4) both; }
+.past.leaving { animation: fadeaway 0.42s ease-in both; }
+.past.leaving .woodpanel { animation: boardaway 0.42s steps(8, end) both; }
 @media (max-width: 639px) {
   .mr-back { font-size: 20px; }
-  .mr-title { top: max(80px, 10vh); width: 290px; padding: 14px 22px 16px; }
-  .mr-title .t { font-size: 22px; }
-  .mr-title .s { font-size: 15px; }
   .mr-spot .hint { font-size: 20px; }
   .closedenv { width: min(250px, 72vw); }
   .mr-pastbtn { min-height: 52px; padding: 10px 26px 12px; font-size: 19px; filter: drop-shadow(1.5px 1.5px 2.5px rgba(29, 23, 25, 0.55)); }
@@ -630,3 +615,63 @@ code { font-size: 0.9em; }
   .tick, .mr-spot .hint { animation: none; }
   .dip.in, .dip.out { animation-duration: 0.01s; }
 }
+
+/* ---------------- a flower letter ----------------
+   Laid out on a 390 x 844 phone-sized stage that's scaled to fit the screen,
+   so it plays the same everywhere. Step 1: the tulip is the star with the card
+   peeking behind it and the banner. Step 2 (tap): the card comes forward and the
+   tulip dissolves through it to lean over its top-right corner. */
+.fstage { position: absolute; left: 50%; top: 50%; width: 390px; height: 844px; transform: translate(-50%, -50%) scale(var(--k, 1)); pointer-events: none; }
+.fstage[hidden], .f-read[hidden], .f-reveal[hidden] { display: none; }
+.f-inner, .f-reveal, .f-read { position: absolute; inset: 0; }
+.fstage .f-env { position: absolute; left: 50%; top: 50%; width: 312px; height: 193px; margin: -96.5px 0 0 -156px; }
+.fstage .ep { animation: envrise 2.6s both; }
+.fstage .ep-flap { animation: envrise 2.6s both, flapzb 2.6s step-end both; }
+.fstage .ep-flap img { animation: flapopenb 2.6s both; }
+.fstage .ep-seal img { animation: sealpop 2.6s both; }
+.f-tul { position: absolute; left: 50%; top: 50%; width: 126px; height: 294px; filter: drop-shadow(2px 3px 4px rgba(29, 23, 25, 0.6)); }
+.f-tul img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.f-tul .f-blink { opacity: 0; animation: fblink 3.4s step-end infinite; }
+@keyframes fblink { 0% { opacity: 0; } 88% { opacity: 1; } 93% { opacity: 0; } 100% { opacity: 0; } }
+.f-card { position: absolute; left: 50%; top: 50%; width: 350px; height: 255px; filter: drop-shadow(3px 3px 6px rgba(29, 23, 25, 0.6)); }
+.f-card img { display: block; width: 100%; height: 100%; }
+.f-mid { position: absolute; left: 50%; top: 50%; }
+/* step 1 */
+.f-card-rise { animation: fcardrise 2.6s both, fcardz 2.6s step-end both; }
+@keyframes fcardrise {
+  0%, 49% { transform: translate(-50%, -50%) translateY(8px) scale(0.45); opacity: 0; }
+  50% { transform: translate(-50%, -50%) translateY(8px) scale(0.45); opacity: 1; animation-timing-function: ease-out; }
+  73% { transform: translate(-50%, -50%) translateY(-100px) scale(0.45) rotate(2deg); animation-timing-function: steps(8, end); }
+  100% { transform: translate(-50%, -50%) translate(45px, -148px) scale(0.56) rotate(8deg); opacity: 1; }
+}
+@keyframes fcardz { 0% { z-index: 2; } 73% { z-index: 5; } 100% { z-index: 5; } }
+.f-tul-rise { animation: ftulgrow 2.6s both, ftulz 2.6s step-end both; }
+@keyframes ftulgrow {
+  0%, 72% { transform: translate(-50%, -50%) translateY(30px) scale(0.35); opacity: 0; }
+  73% { transform: translate(-50%, -50%) translateY(30px) scale(0.35); opacity: 1; animation-timing-function: steps(8, end); }
+  88% { transform: translate(-50%, -50%) translateY(-30px) scale(1.16) rotate(-3deg); }
+  100% { transform: translate(-50%, -50%) translateY(-20px) scale(1.1) rotate(1deg); opacity: 1; }
+}
+@keyframes ftulz { 0% { z-index: 2; } 78% { z-index: 7; } 100% { z-index: 7; } }
+.f-glow { position: absolute; left: 50%; top: 50%; width: 400px; height: 400px; margin: -220px 0 0 -200px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255, 232, 170, 0.62) 0%, rgba(255, 214, 150, 0.28) 38%, rgba(255, 214, 150, 0) 70%); opacity: 0; animation: fglowin 0.6s ease-out 1.9s both; }
+@keyframes fglowin { 0% { opacity: 0; transform: scale(0.6); } 100% { opacity: 1; transform: none; } }
+.f-banner { position: absolute; left: 50%; top: 592px; width: 310px; padding: 14px 18px 16px; text-align: center; font-weight: 700; font-style: italic; font-size: 21px; line-height: 1.15; color: var(--ink); transform: translateX(-50%) rotate(-1.5deg); animation: fstampin 0.4s steps(5, end) 2.4s both; }
+@keyframes fstampin { 0% { transform: translateX(-50%) scale(1.5) rotate(-6deg); opacity: 0; } 60% { opacity: 1; } 80% { transform: translateX(-50%) scale(0.94) rotate(-1deg); } 100% { transform: translateX(-50%) rotate(-1.5deg); opacity: 1; } }
+.f-tap { position: absolute; left: 50%; font-style: italic; font-size: 19px; white-space: nowrap; transform: translateX(-50%); opacity: 0; animation: fappear 0.3s ease-out both, ftapbob 1s steps(2, end) infinite; }
+@keyframes fappear { to { opacity: 1; } }
+@keyframes ftapbob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+/* step 2: reading */
+.f-glow-dim { opacity: 1; animation: fglowdim 0.55s steps(8, end) both; }
+@keyframes fglowdim { 0% { opacity: 1; transform: none; } 100% { opacity: 0.35; transform: translate(110px, -130px) scale(0.8); } }
+.f-banner-out { animation: ffadeout 0.3s ease-in both; }
+@keyframes ffadeout { to { opacity: 0; } }
+.f-card-fwd { z-index: 6; animation: fcardfwd 0.55s steps(8, end) both; }
+@keyframes fcardfwd { 0% { transform: translate(-50%, -50%) translate(45px, -148px) scale(0.56) rotate(8deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(-1deg); } }
+.f-tul-back { z-index: 4; animation: ftulmove 0.55s steps(8, end) both; }
+.f-tul-front { z-index: 7; animation: ftulmove 0.55s steps(8, end) both, ftulfade 0.55s linear both; }
+@keyframes ftulmove { 0% { transform: translate(-50%, -50%) translateY(-20px) scale(1.1) rotate(1deg); } 100% { transform: translate(-50%, -50%) translate(110px, -150px) scale(0.85) rotate(18deg); } }
+@keyframes ftulfade { 0%, 25% { opacity: 1; } 75%, 100% { opacity: 0; } }
+/* closing: the room lightens and they shrink a little as they dissolve */
+.reader.closing .f-inner { transform-origin: 50% 48%; animation: fshrinkaway 0.45s ease-in both; }
+@keyframes fshrinkaway { 0% { transform: none; opacity: 1; } 100% { transform: scale(0.86); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .f-tul .f-blink, .f-tap { animation: fappear 0.01s both; } }

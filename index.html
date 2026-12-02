@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261201">
 </head>
 <body>
   <main class="page">
@@ -162,10 +162,6 @@
     <div class="wood"></div>
     <div class="wood-shade"></div>
     <button type="button" class="inked mr-back" id="mr-back">‹ back</button>
-    <div class="scrap mr-title">
-      <div class="t" id="mr-title">no new mail ♥</div>
-      <div class="s" id="mr-sub">your old letters are below</div>
-    </div>
     <div class="mr-spot" id="mr-spot" hidden>
       <span class="inked hint" aria-hidden="true">tap to open ↓</span>
       <button type="button" class="mr-env tapbtn" id="mr-env" aria-label="Open your new letter">
@@ -191,12 +187,40 @@
 
     <!-- reading a letter (tap anywhere to close) -->
     <div class="reader" id="reader" hidden>
-      <div class="env">
+      <div class="env" id="letter-env">
         <div class="ep ep-back"><img src="assets/env-back.svg" alt=""></div>
         <img class="note-letter" id="note-letter" src="assets/letters/letter-1.jpg" alt="A letter from Billy">
         <div class="ep ep-front"><img src="assets/env-front.svg" alt=""></div>
         <div class="ep ep-flap"><img src="assets/env-flap.svg" alt=""></div>
         <div class="ep ep-seal"><img src="assets/wax-seal.png" alt=""></div>
+      </div>
+      <!-- a flower letter: the tulip is the star, then the card comes forward to read -->
+      <div class="fstage" id="fstage" hidden>
+        <div class="f-inner">
+          <div class="f-reveal" id="f-reveal">
+            <span class="f-glow"></span>
+            <div class="env f-env">
+              <div class="ep ep-back"><img src="assets/env-back.svg" alt=""></div>
+              <span class="f-card f-card-rise"><img class="f-cardimg" src="" alt=""></span>
+              <span class="f-tul f-tul-rise"><img class="f-open" src="" alt="A tulip from Billy"><img class="f-blink" src="" alt=""></span>
+              <div class="ep ep-front"><img src="assets/env-front.svg" alt=""></div>
+              <div class="ep ep-flap"><img src="assets/env-flap.svg" alt=""></div>
+              <div class="ep ep-seal"><img src="assets/wax-seal.png" alt=""></div>
+            </div>
+            <div class="scrap f-banner">you received a flower<br>from Billy!</div>
+            <span class="inked f-tap" style="top: 676px; animation-delay: 3.3s, 3.6s">tap to read ↓</span>
+          </div>
+          <div class="f-read" id="f-read" hidden>
+            <span class="f-glow f-glow-dim"></span>
+            <div class="scrap f-banner f-banner-out">you received a flower<br>from Billy!</div>
+            <span class="f-mid">
+              <span class="f-card f-card-fwd"><img class="f-cardimg" src="" alt="A note from Billy"></span>
+              <span class="f-tul f-tul-back"><img class="f-open" src="" alt="A tulip from Billy"><img class="f-blink" src="" alt=""></span>
+              <span class="f-tul f-tul-front"><img class="f-open" src="" alt=""><img class="f-blink" src="" alt=""></span>
+            </span>
+            <span class="inked f-tap" style="top: 584px; animation-delay: 0.8s, 1.1s">tap to close</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -266,8 +290,8 @@
     </div>
   </dialog>
 
-  <script src="js/config.js"></script>
-  <script src="js/letters.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/config.js?v=20261201"></script>
+  <script src="js/letters.js?v=20261201"></script>
+  <script src="js/app.js?v=20261201"></script>
 </body>
 </html>

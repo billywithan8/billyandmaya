@@ -519,7 +519,7 @@
   /* =========================================================
      THE MAILBOX — Billy's letters (listed in js/letters.js)
      ========================================================= */
-  const LETTERS = (window.LETTERS || []).filter((l) => l && l.id && l.image);
+  const LETTERS = (window.LETTERS || []).filter((l) => l && l.id && (l.image || (l.card && l.flower)));
   const K_READ = "bm-letters-read";
   const readIds = new Set();
   try {
@@ -556,8 +556,6 @@
     badge.hidden = n === 0;
     badge.textContent = n > 9 ? "9+" : String(n);
     $("#mailbox-btn").setAttribute("aria-label", n ? `Open the mailbox, ${n} new ${n === 1 ? "letter" : "letters"}` : "Open the mailbox");
-    $("#mr-title").textContent = n ? "a letter came for you ♥" : "no new mail ♥";
-    $("#mr-sub").textContent = n ? "from Billy" : "your old letters are below";
     $("#mr-spot").hidden = n === 0;
     envBtn.classList.remove("is-taken");
     $("#mr-count").textContent = opened().length;
@@ -568,7 +566,8 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "past-row tapbtn";
-      b.innerHTML = `<img src="assets/wax-seal.png" alt="" aria-hidden="true"><span><span class="when">${escapeHtml(l.date || "")}</span><span class="title">${escapeHtml(l.title || "")}</span></span>`;
+      const thumb = l.kind === "flower" ? l.flower : "assets/wax-seal.png";
+      b.innerHTML = `<img src="${escapeHtml(thumb)}" alt="" aria-hidden="true"><span><span class="when">${escapeHtml(l.date || "")}</span><span class="title">${escapeHtml(l.title || "")}</span></span>`;
       b.addEventListener("click", () => openLetter(l, false));
       list.appendChild(b);
     }
@@ -634,7 +633,7 @@
     pastLeaving = true;
     play(sounds.boardClose);
     pastBox.classList.add("leaving");
-    setTimeout(() => { pastBox.hidden = true; pastBox.classList.remove("leaving"); pastLeaving = false; }, 380);
+    setTimeout(() => { pastBox.hidden = true; pastBox.classList.remove("leaving"); pastLeaving = false; }, 420);
   }
   $("#mr-pastbtn").addEventListener("click", openPast);
   $("#past-x").addEventListener("click", closePast);
@@ -654,9 +653,67 @@
     return ew;
   }
 
+  const letterEnv = $("#letter-env");
+  const fstage = $("#fstage");
+  const fReveal = $("#f-reveal");
+  const fRead = $("#f-read");
+  let fPhase = null, fReady = false, fTimer = 0;
+
+  // the flower stage is laid out for a 390 x 844 phone and scaled to fit
+  function openFlower(letter, fromWood) {
+    for (const img of $$(".f-cardimg", fstage)) img.src = letter.card;
+    for (const img of $$(".f-open", fstage)) img.src = letter.flower;
+    for (const img of $$(".f-blink", fstage)) img.src = letter.flowerBlink || letter.flower;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const k = Math.min(vw / 390, vh / 844, 1.4);
+    fstage.style.setProperty("--k", k.toFixed(3));
+    if (fromWood) {
+      // the big envelope starts exactly where the one on the wood is
+      const box = $("#closedenv").getBoundingClientRect();
+      const rect = room.getBoundingClientRect();
+      fstage.style.setProperty("--rx", ((box.left + box.width / 2 - (rect.left + rect.width / 2)) / k).toFixed(1) + "px");
+      fstage.style.setProperty("--rd", ((box.top + box.height / 2 - (rect.top + rect.height / 2)) / k).toFixed(1) + "px");
+      fstage.style.setProperty("--rs", (box.width / (312 * k)).toFixed(3));
+      envBtn.classList.add("is-taken");
+      reader.classList.add("frombox");
+    } else {
+      fstage.style.setProperty("--rx", "0px");
+      fstage.style.setProperty("--rd", "30px");
+      fstage.style.setProperty("--rs", "0.9");
+    }
+    letterEnv.hidden = true;
+    fRead.hidden = true;
+    fReveal.hidden = false;
+    fstage.hidden = false;
+    fPhase = "reveal";
+    fReady = false;
+    clearTimeout(fTimer);
+    fTimer = setTimeout(() => { fReady = true; }, 3300);
+  }
+  function flowerToRead() {
+    fReveal.hidden = true;
+    fRead.hidden = false;
+    fPhase = "read";
+    fReady = false;
+    clearTimeout(fTimer);
+    fTimer = setTimeout(() => { fReady = true; }, 600);
+  }
+
   let reading = null, closingTimer = 0;
   function openLetter(letter, fromWood) {
     reading = letter;
+    reader.classList.remove("frombox", "closing");
+    if (letter.kind === "flower") {
+      clearTimeout(closingTimer);
+      openFlower(letter, fromWood);
+      void reader.offsetWidth;
+      reader.hidden = false;
+      play(sounds.letter);
+      return;
+    }
+    fstage.hidden = true;
+    letterEnv.hidden = false;
+    fPhase = null;
     clearTimeout(closingTimer);
     noteImg.src = letter.image;
     const ew = sizeReader();
@@ -681,6 +738,8 @@
     reader.classList.add("closing");
     closingTimer = setTimeout(() => {
       reader.hidden = true;
+      fstage.hidden = true;
+      fPhase = null;
       reader.classList.remove("closing", "frombox");
       if (reading && !readIds.has(reading.id)) { readIds.add(reading.id); saveRead(); }
       reading = null;
@@ -688,10 +747,16 @@
     }, 500);
   }
   envBtn.addEventListener("click", () => { const n = unread(); if (n.length) openLetter(n[0], true); });
-  reader.addEventListener("click", closeLetter);
+  reader.addEventListener("click", () => {
+    if (fPhase) {
+      if (!fReady) return;
+      if (fPhase === "reveal") { flowerToRead(); return; }
+    }
+    closeLetter();
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || room.hidden) return;
-    if (!reader.hidden) closeLetter();
+    if (!reader.hidden) { if (fPhase === "reveal") flowerToRead(); else if (!fPhase || fReady) closeLetter(); }
     else if (!pastBox.hidden) closePast();
     else closeMailbox();
   });
