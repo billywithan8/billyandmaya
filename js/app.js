@@ -542,7 +542,8 @@
     close: makeSound("assets/mailbox-close.mp3"),
     boardOpen: makeSound("assets/board-open.mp3"),
     boardClose: makeSound("assets/board-close.mp3"),
-    letter: makeSound("assets/letter.mp3")   // seal pop, paper rustle, little chime
+    letter: makeSound("assets/letter.mp3"),   // seal pop, paper rustle, little chime
+    shimmer: makeSound("assets/flower-shimmer.mp3")   // as the tulip comes out of the envelope
   };
   function play(a) {
     try { a.currentTime = 0; const r = a.play(); if (r && r.catch) r.catch(() => {}); } catch {}
@@ -661,7 +662,7 @@
   const fstage = $("#fstage");
   const fReveal = $("#f-reveal");
   const fRead = $("#f-read");
-  let fPhase = null, fReady = false, fTimer = 0;
+  let fPhase = null, fReady = false, fTimer = 0, shimmerTimer = 0;
 
   // the flower stage is laid out for a 390 x 844 phone and scaled to fit
   function openFlower(letter, fromWood) {
@@ -693,6 +694,8 @@
     fReady = false;
     clearTimeout(fTimer);
     fTimer = setTimeout(() => { fReady = true; }, 3300);
+    clearTimeout(shimmerTimer);
+    shimmerTimer = setTimeout(() => { if (fPhase === "reveal") play(sounds.shimmer); }, 1850);
   }
   function flowerToRead() {
     // on big screens the card grows past phone size so it's easy to read
