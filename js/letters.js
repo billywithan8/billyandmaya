@@ -9,6 +9,7 @@
    (remembered on each phone/computer separately).
    ========================================================= */
 window.LETTERS = [
+  { id: "letter-4", date: "Dec 10", title: "a mini letter ♥", image: "assets/letters/letter-4.jpg", mini: true, w: 926, h: 692 },
   /* a flower letter: the tulip (2 cells so it blinks) and a card */
   { id: "letter-3", kind: "flower", date: "Dec 1", title: "a flower for maya ♥",
     card: "assets/letters/letter-3-card-2.jpg",

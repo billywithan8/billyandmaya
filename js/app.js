@@ -645,10 +645,13 @@
   pastBox.addEventListener("click", (e) => { if (e.target === pastBox) closePast(); });
 
   // size the letter to fit the screen and work out where it sits inside the envelope
-  function sizeReader() {
-    const r = noteImg.naturalWidth ? noteImg.naturalHeight / noteImg.naturalWidth : 4 / 3;
+  function sizeReader(letter) {
+    // mini letters list their own size, so the shape is right before the image loads
+    const r = letter && letter.w && letter.h ? letter.h / letter.w
+      : noteImg.naturalWidth ? noteImg.naturalHeight / noteImg.naturalWidth : 4 / 3;
     const vw = window.innerWidth, vh = window.innerHeight;
-    const lw = Math.min(vw * 0.92, 760, (vh * 0.86) / r), lh = lw * r;
+    const maxW = letter && letter.mini ? 560 : 760;
+    const lw = Math.min(vw * 0.92, maxW, (vh * 0.86) / r), lh = lw * r;
     const ew = Math.min(vw * 0.8, 480), eh = ew * 0.62;
     const s0 = Math.min((0.8 * eh) / lh, (0.8 * ew) / lw);
     const set = (k, v) => reader.style.setProperty(k, v);
@@ -737,7 +740,7 @@
     fPhase = null;
     clearTimeout(closingTimer);
     noteImg.src = letter.image;
-    const ew = sizeReader();
+    const ew = sizeReader(letter);
     reader.classList.remove("frombox", "closing");
     if (fromWood) {
       // start the big envelope exactly where the one on the wood is, then let it rise
