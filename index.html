@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261210b">
+  <link rel="stylesheet" href="css/style.css?v=20261215a">
 </head>
 <body>
   <main class="page">
@@ -189,11 +189,17 @@
     <div class="reader" id="reader" hidden>
       <div class="env" id="letter-env">
         <div class="ep ep-back"><img src="assets/env-back.svg" alt=""></div>
+        <img class="note-photo" id="note-photo" alt="" hidden>
         <img class="note-letter" id="note-letter" src="assets/letters/letter-1.jpg" alt="A letter from Billy">
         <div class="ep ep-front"><img src="assets/env-front.svg" alt=""></div>
         <div class="ep ep-flap"><img src="assets/env-flap.svg" alt=""></div>
         <div class="ep ep-seal"><img src="assets/wax-seal.png" alt=""></div>
       </div>
+      <button type="button" class="scrap photo-save" id="photo-save" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11.5"/><path d="M7 10.5l5 5 5-5"/><path d="M4.5 16.5v3.5h15v-3.5"/></svg>
+        <span>save image</span>
+      </button>
+      <p class="inked photo-tap" id="photo-tap" hidden>tap to close</p>
       <!-- a flower letter: the tulip is the star, then the card comes forward to read -->
       <div class="fstage" id="fstage" hidden>
         <div class="f-inner">
@@ -290,8 +296,8 @@
     </div>
   </dialog>
 
-  <script src="js/config.js?v=20261210b"></script>
-  <script src="js/letters.js?v=20261210b"></script>
-  <script src="js/app.js?v=20261210b"></script>
+  <script src="js/config.js?v=20261215a"></script>
+  <script src="js/letters.js?v=20261215a"></script>
+  <script src="js/app.js?v=20261215a"></script>
 </body>
 </html>

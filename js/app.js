@@ -532,6 +532,10 @@
   const dip = $("#dip");
   const reader = $("#reader");
   const noteImg = $("#note-letter");
+  const notePhoto = $("#note-photo");
+  const photoSave = $("#photo-save");
+  const photoTap = $("#photo-tap");
+  let photoFile = null;
   const pastBox = $("#past");
   const envBtn = $("#mr-env");
   const badge = $("#mail-badge");
@@ -568,7 +572,9 @@
       b.type = "button";
       b.className = "past-row tapbtn";
       // a flower letter shows just the tulip's head (blinking); the rest show the seal
-      const thumb = l.kind === "flower"
+      const thumb = l.photo
+        ? `<span class="thumb thumb-photo" aria-hidden="true"><img src="${escapeHtml(l.photo)}" alt=""></span>`
+        : l.kind === "flower"
         ? `<span class="thumb" aria-hidden="true"><img src="${escapeHtml(l.head || l.flower)}" alt=""><img class="f-blink" src="${escapeHtml(l.headBlink || l.head || l.flower)}" alt=""></span>`
         : '<img src="assets/wax-seal.png" alt="" aria-hidden="true">';
       b.innerHTML = `${thumb}<span><span class="when">${escapeHtml(l.date || "")}</span><span class="title">${escapeHtml(l.title || "")}</span></span>`;
@@ -658,7 +664,47 @@
     set("--lw", lw.toFixed(1) + "px"); set("--lh", lh.toFixed(1) + "px");
     set("--ew", ew.toFixed(1) + "px"); set("--s0", s0.toFixed(4));
     set("--dy0", (eh * 0.04).toFixed(1) + "px"); set("--dy1", (-eh * 0.55).toFixed(1) + "px");
+    set("--fx", "0px"); set("--fy", "0px");
+    if (letter && letter.photo) layoutPhoto(letter, r, vw, vh, ew, eh);
     return ew;
+  }
+
+  // a letter with a photo: side by side on wide screens, stacked on phones
+  function layoutPhoto(letter, r, vw, vh, ew, eh) {
+    const pr = letter.ph / letter.pw;
+    const btnH = vw >= 900 ? 56 : 52, tapH = 40;
+    let lw, pw, lx, ly, px, py, by;
+    if (vw >= 900 && vw / vh > 1.2) {
+      lw = Math.min(680, vw * 0.47); pw = Math.min(440, vw * 0.3);
+      const k = Math.min(1, (vh * 0.62) / (lw * r), (vh * 0.55) / (pw * pr));
+      lw *= k; pw *= k;
+      const gap = Math.min(60, vw * 0.04), x0 = (vw - (lw + gap + pw)) / 2;
+      lx = x0 + lw / 2 - vw / 2; ly = -vh * 0.033;
+      px = x0 + lw + gap + pw / 2 - vw / 2; py = -vh * 0.055;
+      by = vh / 2 + py + (pw * pr) / 2 + 40;
+    } else {
+      lw = Math.min(vw * 0.92, 560); pw = Math.min(vw * 0.77, 420);
+      const stack = () => lw * r + 24 + pw * pr + 30 + btnH + tapH;
+      const k = Math.min(1, (vh * 0.9) / stack());
+      lw *= k; pw *= k;
+      const top = (vh - stack()) / 2;
+      lx = 0; ly = top + (lw * r) / 2 - vh / 2;
+      px = 6; py = top + lw * r + 24 + (pw * pr) / 2 - vh / 2;
+      by = top + lw * r + 24 + pw * pr + 30;
+    }
+    const lh = lw * r, ph = pw * pr;
+    const set = (el, k, v) => el.style.setProperty(k, v);
+    set(reader, "--lw", lw.toFixed(1) + "px"); set(reader, "--lh", lh.toFixed(1) + "px");
+    set(reader, "--s0", Math.min((0.8 * eh) / lh, (0.8 * ew) / lw).toFixed(4));
+    set(reader, "--fx", lx.toFixed(1) + "px"); set(reader, "--fy", ly.toFixed(1) + "px");
+    set(notePhoto, "--pw", pw.toFixed(1) + "px"); set(notePhoto, "--ph", ph.toFixed(1) + "px");
+    set(notePhoto, "--s0", Math.min((0.8 * eh) / ph, (0.8 * ew) / pw).toFixed(4));
+    set(notePhoto, "--dy1", (-eh * 0.42).toFixed(1) + "px");
+    set(notePhoto, "--fx", px.toFixed(1) + "px"); set(notePhoto, "--fy", py.toFixed(1) + "px");
+    set(notePhoto, "--fr", "3deg");
+    photoSave.style.left = (vw / 2 + px).toFixed(1) + "px";
+    photoSave.style.top = by.toFixed(1) + "px";
+    photoTap.style.top = (by + btnH + 32).toFixed(1) + "px";
   }
 
   const letterEnv = $("#letter-env");
@@ -727,6 +773,7 @@
     reading = letter;
     room.classList.add("is-reading");
     reader.classList.remove("frombox", "closing");
+    setupPhoto({});
     if (letter.kind === "flower") {
       clearTimeout(closingTimer);
       openFlower(letter, fromWood);
@@ -740,6 +787,7 @@
     fPhase = null;
     clearTimeout(closingTimer);
     noteImg.src = letter.image;
+    setupPhoto(letter);
     const ew = sizeReader(letter);
     reader.classList.remove("frombox", "closing");
     if (fromWood) {
@@ -756,6 +804,32 @@
     reader.hidden = false;
     play(sounds.letter);
   }
+  function setupPhoto(letter) {
+    const has = !!letter.photo;
+    notePhoto.hidden = photoSave.hidden = photoTap.hidden = !has;
+    photoFile = null;
+    if (!has) return;
+    notePhoto.src = letter.photo;
+    notePhoto.alt = letter.photoAlt || "A photo from Billy";
+    // fetch it now, so tapping save can open the share sheet straight away
+    fetch(letter.photo).then((r) => r.blob()).then((b) => {
+      if (reading === letter) photoFile = new File([b], letter.photo.split("/").pop(), { type: b.type || "image/jpeg" });
+    }).catch(() => {});
+  }
+  // save image: the share sheet on phones (it has Save Image), a download elsewhere
+  photoSave.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!reading || !reading.photo) return;
+    if (photoFile && navigator.canShare && navigator.canShare({ files: [photoFile] })) {
+      navigator.share({ files: [photoFile] }).catch(() => {});
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = reading.photo;
+    a.download = reading.photo.split("/").pop();
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
   // it only counts as read once she closes it
   function closeLetter() {
     if (reader.hidden || reader.classList.contains("closing")) return;

@@ -577,7 +577,7 @@ code { font-size: 0.9em; }
   27% { opacity: 1; }
   48% { transform: translate(-50%, -50%) translateY(var(--dy0, 18px)) scale(var(--s0, 0.32)); opacity: 1; }
   70% { transform: translate(-50%, -50%) translateY(var(--dy1, -160px)) scale(var(--s0, 0.32)) rotate(2deg); }
-  100% { transform: translate(-50%, -50%) scale(1) rotate(-1deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) translate(var(--fx, 0px), var(--fy, 0px)) scale(1) rotate(var(--fr, -1deg)); opacity: 1; }
 }
 @keyframes letterz { 0% { z-index: 2; } 70% { z-index: 6; } 100% { z-index: 6; } }
 /* the new letter: seal pops, the same envelope lifts off the wood toward you
@@ -602,7 +602,7 @@ code { font-size: 0.9em; }
   0%, 49% { transform: translate(-50%, -50%) translateY(var(--dy0, 18px)) scale(var(--s0, 0.32)); opacity: 0; }
   50% { transform: translate(-50%, -50%) translateY(var(--dy0, 18px)) scale(var(--s0, 0.32)); opacity: 1; animation-timing-function: ease-out; }
   73% { transform: translate(-50%, -50%) translateY(var(--dy1, -160px)) scale(var(--s0, 0.32)) rotate(2deg); animation-timing-function: ease-in-out; }
-  100% { transform: translate(-50%, -50%) scale(1) rotate(-1deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) translate(var(--fx, 0px), var(--fy, 0px)) scale(1) rotate(var(--fr, -1deg)); opacity: 1; }
 }
 @keyframes letterzb { 0% { z-index: 2; } 73% { z-index: 6; } 100% { z-index: 6; } }
 /* closing: the letter drifts down and fades while the room lightens */
@@ -610,7 +610,26 @@ code { font-size: 0.9em; }
 @keyframes lighten { 0% { background: rgba(15, 11, 13, 0.8); } 100% { background: rgba(15, 11, 13, 0); } }
 .reader.closing .note-letter { animation: letterclose 0.5s ease-in both; }
 .reader.closing .ep { visibility: hidden; }
-@keyframes letterclose { 0% { transform: translate(-50%, -50%) scale(1) rotate(-1deg); opacity: 1; } 100% { transform: translate(-50%, -50%) translateY(90px) scale(0.86) rotate(3deg); opacity: 0; } }
+/* a letter with a photo: the photo slides out a beat after the letter and
+   settles in its own spot; a save button pops in under it */
+.note-photo { position: absolute; left: 50%; top: 50%; width: var(--pw, 300px); height: var(--ph, 200px); max-width: none; z-index: 1; border-radius: 2px; filter: drop-shadow(3px 3px 6px rgba(29, 23, 25, 0.6)); animation: letterout 2.2s steps(5, end) 0.25s both, photoz 2.2s 0.25s step-end both; }
+.note-photo[hidden] { display: none; }
+@keyframes photoz { 0% { z-index: 1; } 70% { z-index: 5; } 100% { z-index: 5; } }
+.reader.frombox .note-photo { animation: letteroutb 2.6s 0.3s both, photozb 2.6s 0.3s step-end both; }
+@keyframes photozb { 0% { z-index: 1; } 73% { z-index: 5; } 100% { z-index: 5; } }
+.reader.closing .note-photo { animation: letterclose 0.5s ease-in both; }
+.photo-save { position: absolute; z-index: 8; display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 10px 26px 12px; border: none; cursor: pointer; font-style: italic; font-size: 19px; color: var(--ink); filter: drop-shadow(1.5px 1.5px 2.5px rgba(29, 23, 25, 0.55)); transform: translateX(-50%); animation: photosave 0.3s steps(3, end) 2.5s both; }
+.photo-save[hidden], .photo-tap[hidden] { display: none; }
+.photo-save svg { width: 20px; height: 20px; flex: none; }
+.photo-save:active { transform: translateX(-50%) scale(0.93); }
+.reader.frombox .photo-save { animation-delay: 2.85s; }
+@keyframes photosave { 0% { transform: translateX(-50%) scale(0.6); opacity: 0; } 100% { transform: translateX(-50%); opacity: 1; } }
+.photo-tap { position: absolute; z-index: 8; left: 0; right: 0; margin: 0; text-align: center; font-style: italic; font-size: 16px; pointer-events: none; animation: fadein 0.3s steps(2, end) 2.8s both; }
+.reader.frombox .photo-tap { animation-delay: 3.2s; }
+.reader.closing .photo-save, .reader.closing .photo-tap { visibility: hidden; }
+@media (min-width: 900px) { .photo-save { min-height: 56px; padding: 12px 30px 14px; font-size: 23px; } .photo-save svg { width: 24px; height: 24px; } .photo-tap { font-size: 19px; } }
+.past-row .thumb-photo img { inset: 6px 3px; width: calc(100% - 6px); height: calc(100% - 12px); object-fit: cover; border-radius: 2px; transform: rotate(3deg); filter: drop-shadow(1px 1px 1.5px rgba(29, 23, 25, 0.55)); }
+@keyframes letterclose { 0% { transform: translate(-50%, -50%) translate(var(--fx, 0px), var(--fy, 0px)) scale(1) rotate(var(--fr, -1deg)); opacity: 1; } 100% { transform: translate(-50%, -50%) translate(var(--fx, 0px), var(--fy, 0px)) translateY(90px) scale(0.86) rotate(3deg); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .ep { display: none; }
