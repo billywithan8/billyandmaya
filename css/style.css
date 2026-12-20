@@ -610,6 +610,13 @@ code { font-size: 0.9em; }
 @keyframes lighten { 0% { background: rgba(15, 11, 13, 0.8); } 100% { background: rgba(15, 11, 13, 0); } }
 .reader.closing .note-letter { animation: letterclose 0.5s ease-in both; }
 .reader.closing .ep { visibility: hidden; }
+/* a special letter: the flower's warm glow blooms behind it as it comes out */
+.r-glow { position: absolute; left: 50%; top: 50%; z-index: 0; width: calc(var(--lw, 560px) * 1.5); height: calc(var(--lh, 400px) * 1.7); transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 232, 170, 0.6) 0%, rgba(255, 214, 150, 0.27) 45%, rgba(255, 214, 150, 0) 100%); animation: rglowin 0.6s ease-out 0.7s both; }
+.r-glow[hidden] { display: none; }
+.reader.frombox .r-glow { animation-delay: 1.4s; }
+@keyframes rglowin { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } 100% { opacity: 1; transform: translate(-50%, -50%); } }
+.reader.closing .r-glow { animation: rglowout 0.5s ease-in both; }
+@keyframes rglowout { 0% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.85); } }
 /* a letter with a photo: the photo slides out a beat after the letter and
    settles in its own spot; a save button pops in under it */
 .note-photo { position: absolute; left: 50%; top: 50%; width: var(--pw, 300px); height: var(--ph, 200px); max-width: none; z-index: 1; border-radius: 2px; filter: drop-shadow(3px 3px 6px rgba(29, 23, 25, 0.6)); animation: letterout 2.2s steps(5, end) 0.25s both, photoz 2.2s 0.25s step-end both; }

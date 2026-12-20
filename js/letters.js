@@ -9,6 +9,7 @@
    (remembered on each phone/computer separately).
    ========================================================= */
 window.LETTERS = [
+  { id: "letter-6", date: "Dec 20", title: "you have been invited", image: "assets/letters/letter-6.jpg", w: 1538, h: 1039, glow: true },
   { id: "letter-5", date: "Dec 15", title: "a letter and a photo", image: "assets/letters/letter-5.png", w: 1248, h: 712,
     photo: "assets/letters/letter-5-photo.jpg", pw: 1619, ph: 1080, photoAlt: "Billy making a heart with his hands" },
   { id: "letter-4", date: "Dec 10", title: "a mini letter", image: "assets/letters/letter-4.jpg", mini: true, w: 926, h: 692 },

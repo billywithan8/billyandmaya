@@ -533,6 +533,7 @@
   const reader = $("#reader");
   const noteImg = $("#note-letter");
   const notePhoto = $("#note-photo");
+  const rGlow = $("#r-glow");
   const photoSave = $("#photo-save");
   const photoTap = $("#photo-tap");
   let photoFile = null;
@@ -774,6 +775,8 @@
     room.classList.add("is-reading");
     reader.classList.remove("frombox", "closing");
     setupPhoto({});
+    clearTimeout(shimmerTimer);
+    rGlow.hidden = true;
     if (letter.kind === "flower") {
       clearTimeout(closingTimer);
       openFlower(letter, fromWood);
@@ -788,6 +791,13 @@
     clearTimeout(closingTimer);
     noteImg.src = letter.image;
     setupPhoto(letter);
+    rGlow.hidden = !letter.glow;
+    if (letter.glow) {
+      // the flower's shimmer, as the letter comes out of the envelope
+      shimmerTimer = setTimeout(() => {
+        if (reading === letter && !reader.classList.contains("closing")) play(sounds.shimmer);
+      }, fromWood ? 1300 : 600);
+    }
     const ew = sizeReader(letter);
     reader.classList.remove("frombox", "closing");
     if (fromWood) {
