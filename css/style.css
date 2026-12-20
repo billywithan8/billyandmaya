@@ -635,6 +635,7 @@ code { font-size: 0.9em; }
 .reader.frombox .photo-tap { animation-delay: 3.2s; }
 .reader.closing .photo-save, .reader.closing .photo-tap { visibility: hidden; }
 @media (min-width: 900px) { .photo-save { min-height: 56px; padding: 12px 30px 14px; font-size: 23px; } .photo-save svg { width: 24px; height: 24px; } .photo-tap { font-size: 19px; } }
+.past-row .thumb-card img { inset: 0; width: 100%; height: 100%; object-fit: contain; transform: rotate(-4deg); filter: drop-shadow(1px 1px 1.5px rgba(29, 23, 25, 0.55)); }
 .past-row .thumb-photo img { inset: 6px 3px; width: calc(100% - 6px); height: calc(100% - 12px); object-fit: cover; border-radius: 2px; transform: rotate(3deg); filter: drop-shadow(1px 1px 1.5px rgba(29, 23, 25, 0.55)); }
 @keyframes letterclose { 0% { transform: translate(-50%, -50%) translate(var(--fx, 0px), var(--fy, 0px)) scale(1) rotate(var(--fr, -1deg)); opacity: 1; } 100% { transform: translate(-50%, -50%) translate(var(--fx, 0px), var(--fy, 0px)) translateY(90px) scale(0.86) rotate(3deg); opacity: 0; } }
 

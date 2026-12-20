@@ -573,7 +573,9 @@
       b.type = "button";
       b.className = "past-row tapbtn";
       // a flower letter shows just the tulip's head (blinking); the rest show the seal
-      const thumb = l.photo
+      const thumb = l.thumb
+        ? `<span class="thumb thumb-card" aria-hidden="true"><img src="${escapeHtml(l.thumb)}" alt=""></span>`
+        : l.photo
         ? `<span class="thumb thumb-photo" aria-hidden="true"><img src="${escapeHtml(l.photo)}" alt=""></span>`
         : l.kind === "flower"
         ? `<span class="thumb" aria-hidden="true"><img src="${escapeHtml(l.head || l.flower)}" alt=""><img class="f-blink" src="${escapeHtml(l.headBlink || l.head || l.flower)}" alt=""></span>`
